@@ -74,8 +74,12 @@ jobs:
         run: |
           KANIDM_SERVER_VERSION="$(poetry run python -c 'from tests.helpers import KANIDM_VERSION; print(KANIDM_VERSION)')"
           bash scripts/install-kanidm-cli.sh "${KANIDM_SERVER_VERSION}"
-          "${KANIDM_EXEC}" version || "${KANIDM_EXEC}" --version || true
-          echo "KANIDM_CLI_PACKAGE=$(dpkg-query -W -f='${Version}' kanidm)"
+          .bin/kanidm version || .bin/kanidm --version || true
+          if dpkg-query -W kanidm >/dev/null 2>&1; then
+            echo "KANIDM_CLI_PACKAGE=$(dpkg-query -W -f='${Version}' kanidm)"
+          else
+            echo "KANIDM_CLI_PACKAGE=${KANIDM_SERVER_VERSION} (kanidm/tools image; see install log)"
+          fi
 
       ##################   Run the tests   ##################
       - name: Run the automated tests
